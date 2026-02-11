@@ -296,8 +296,30 @@
     // Add legend
     const legend = L.control({ position: 'bottomright' });
 
+    // Determine which statuses are present in the data
+    const activeStatuses = [...new Set(locations.map(loc => loc.status))];
+
     legend.onAdd = function (map) {
         const div = L.DomUtil.create('div', 'map-legend');
+
+        const legendItems = activeStatuses.map((status, index) => {
+            const color = statusColors[status];
+            const label = statusLabels[status];
+            const isLast = index === activeStatuses.length - 1;
+            return `
+        <div style="display: flex; align-items: center; gap: 8px;${isLast ? '' : ' margin-bottom: 6px;'}">
+          <div style="
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: ${color};
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+          "></div>
+          <span style="color: #333;">${label}</span>
+        </div>`;
+        }).join('');
 
         div.innerHTML = `
     <div style="
@@ -310,30 +332,7 @@
       line-height: 1.6;
     ">
       <div style="font-weight: 600; margin-bottom: 8px; color: #1a1a1a;">Legend</div>
-      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-        <div style="
-          width: 12px;
-          height: 12px;
-          border-radius: 50%;
-          background-color: ${statusColors.recruiting};
-          border: 2px solid white;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-          flex-shrink: 0;
-        "></div>
-        <span style="color: #333;">${statusLabels.recruiting}</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <div style="
-          width: 12px;
-          height: 12px;
-          border-radius: 50%;
-          background-color: ${statusColors.preparing};
-          border: 2px solid white;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-          flex-shrink: 0;
-        "></div>
-        <span style="color: #333;">${statusLabels.preparing}</span>
-      </div>
+      ${legendItems}
     </div>
   `;
 
