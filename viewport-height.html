@@ -1,0 +1,71 @@
+<style>
+    /* ============================================
+   VIEWPORT HEIGHT RESET
+   ============================================
+   Ensures html and body always exactly fill
+   the viewport height, removing default margins
+   and padding that can cause scrollbars.
+   ============================================ */
+
+    /* ============================================
+   BASE VIEWPORT RESET
+   ============================================ */
+
+    html,
+    body {
+        height: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* Ensure direct child div of body fills viewport */
+    body>div {
+        height: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .droip-page {
+        height: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    /* ============================================
+   CRITICAL OVERRIDES - MUST BE LAST
+   Force viewport height over external styles
+   ============================================ */
+
+    /* Ensure html and body fill viewport exactly */
+    html {
+        height: 100% !important;
+        min-height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body {
+        height: 100% !important;
+        min-height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Ensure droip-page fills viewport exactly */
+    .droip-page {
+        height: 100% !important;
+        min-height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+</style>

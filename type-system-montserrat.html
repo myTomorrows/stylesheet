@@ -1,260 +1,261 @@
 <style>
-/* Import fonts - must be at top of stylesheet */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap');
+    /* Import fonts - must be at top of stylesheet */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap');
 
-/* ============================================
+    /* ============================================
    🎨 CLIENT SETTINGS - CHANGE THESE ONLY
    ============================================
    Update these values for each client,
    everything else stays the same.
    ============================================ */
 
-:root {
-    /* 👇 EDIT THESE FOR EACH CLIENT 👇 */
+    :root {
+        /* 👇 EDIT THESE FOR EACH CLIENT 👇 */
 
-    /* Font - Uncomment ONE of the following: */
-    /* --font-family-base: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; */
-    --font-family-base: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        /* Font - Uncomment ONE of the following: */
+        /* --font-family-base: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; */
+        --font-family-base: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 
-    /* 👆 EDIT THESE FOR EACH CLIENT 👆 */
+        /* 👆 EDIT THESE FOR EACH CLIENT 👆 */
 
-    /* === TYPOGRAPHY (Fixed) === */
-    --font-size-xs: 12px;
-    --font-size-sm: 14px;
-    --font-size-base: 16px;
-    --font-size-lg: 18px;
-    --font-size-xl: 20px;
-    --font-size-2xl: 24px;
-    --font-size-3xl: 28px;
-    --font-size-4xl: 32px;
-    --font-size-5xl: 40px;
-    --font-size-6xl: 48px;
-    --font-size-7xl: 64px;
-    --font-size-8xl: 72px;
+        /* === TYPOGRAPHY (Fixed) === */
+        --font-size-xs: 12px;
+        --font-size-sm: 14px;
+        --font-size-base: 16px;
+        --font-size-lg: 18px;
+        --font-size-xl: 20px;
+        --font-size-2xl: 24px;
+        --font-size-3xl: 28px;
+        --font-size-4xl: 32px;
+        --font-size-5xl: 40px;
+        --font-size-6xl: 48px;
+        --font-size-7xl: 64px;
+        --font-size-8xl: 72px;
 
-    --font-weight-normal: 400;
-    --font-weight-medium: 500;
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --font-weight-extrabold: 800;
+        --font-weight-normal: 400;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 600;
+        --font-weight-bold: 700;
+        --font-weight-extrabold: 800;
 
-    --line-height-tight: 1.2;
-    --line-height-snug: 1.35;
-    --line-height-normal: 1.5;
-    --line-height-relaxed: 1.6;
-}
+        --line-height-tight: 1.2;
+        --line-height-snug: 1.35;
+        --line-height-normal: 1.5;
+        --line-height-relaxed: 1.6;
+    }
 
-.flex-1 {
-    flex: 1;
-}
+    .flex-1 {
+        flex: 1;
+    }
 
-/* ============================================
+    /* ============================================
    BASE TYPOGRAPHY
    ============================================ */
 
-html,
-body {
-    font-family: var(--font-family-base) !important;
-    font-weight: 400 !important;
-    line-height: var(--line-height-normal);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
+    html,
+    body {
+        font-family: var(--font-family-base) !important;
+        font-weight: 400 !important;
+        line-height: var(--line-height-normal);
+        -webkit-font-smoothing: subpixel-antialiased;
+        -moz-osx-font-smoothing: auto;
+        text-rendering: optimizeLegibility;
+    }
 
-/* Override any external font-weight settings */
-body,
-body * {
-    font-weight: inherit;
-}
+    /* Override any external font-weight settings */
+    body,
+    body * {
+        font-weight: inherit;
+    }
 
-/* Explicit weights for special elements */
-strong,
-b {
-    font-weight: 700;
-}
+    /* Explicit weights for special elements */
+    strong,
+    b {
+        font-weight: 700;
+    }
 
-/* ============================================
+    /* ============================================
    TYPOGRAPHY
    ============================================ */
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    margin: 0;
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-tight);
-    letter-spacing: -0.01em;
-}
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        margin: 0;
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-tight);
+        letter-spacing: -0.01em;
+    }
 
-h1 {
-    font-size: var(--font-size-6xl);
-}
+    h1 {
+        font-size: var(--font-size-6xl);
+    }
 
-h2 {
-    font-size: var(--font-size-5xl);
-}
+    h2 {
+        font-size: var(--font-size-5xl);
+    }
 
-h3 {
-    font-size: var(--font-size-4xl);
-}
+    h3 {
+        font-size: var(--font-size-4xl);
+    }
 
-h4 {
-    font-size: var(--font-size-3xl);
-}
+    h4 {
+        font-size: var(--font-size-3xl);
+    }
 
-h5 {
-    font-size: var(--font-size-2xl);
-}
+    h5 {
+        font-size: var(--font-size-2xl);
+    }
 
-h6 {
-    font-size: var(--font-size-lg);
-    line-height: 1.4;
-    padding-top: 2px;
-}
+    h6 {
+        font-size: var(--font-size-lg);
+        line-height: 1.4;
+        padding-top: 2px;
+    }
 
-p {
-    margin: 0;
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-normal);
-    line-height: var(--line-height-relaxed);
-}
+    p {
+        margin: 0;
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-normal);
+        line-height: var(--line-height-relaxed);
+    }
 
-.text-large {
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-normal);
-}
+    .text-large {
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-normal);
+    }
 
-.text-small {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-normal);
-}
+    .text-small {
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-normal);
+    }
 
-.text-xs {
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-normal);
-}
+    .text-xs {
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-normal);
+    }
 
-/* Lists */
-ul,
-ol {
-    margin: 0;
-    padding-left: 0;
-    list-style-position: inside;
-}
+    /* Lists */
+    ul,
+    ol {
+        margin: 0;
+        padding-left: 0;
+        list-style-position: inside;
+    }
 
-ul li,
-ol li {
-    margin-bottom: 8px;
-    font-size: var(--font-size-base);
-    line-height: var(--line-height-relaxed);
-}
+    ul li,
+    ol li {
+        margin-bottom: 8px;
+        font-size: var(--font-size-base);
+        line-height: var(--line-height-relaxed);
+    }
 
-ul li:last-child,
-ol li:last-child {
-    margin-bottom: 0;
-}
+    ul li:last-child,
+    ol li:last-child {
+        margin-bottom: 0;
+    }
 
-ul {
-    list-style-type: disc;
-}
+    ul {
+        list-style-type: disc;
+    }
 
-ol {
-    list-style-type: decimal;
-}
+    ol {
+        list-style-type: decimal;
+    }
 
-/* Remove list styles utility */
-.list-none {
-    list-style: none;
-    padding-left: 0;
-}
+    /* Remove list styles utility */
+    .list-none {
+        list-style: none;
+        padding-left: 0;
+    }
 
-.three-line-ellipsis {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    height: 3em;
-}
+    .three-line-ellipsis {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        height: 3em;
+    }
 
-/* ============================================
+    /* ============================================
    TYPOGRAPHY UTILITIES
    ============================================ */
 
-/* Text alignment */
-.text-center {
-    text-align: center;
-}
+    /* Text alignment */
+    .text-center {
+        text-align: center;
+    }
 
-.text-left {
-    text-align: left;
-}
+    .text-left {
+        text-align: left;
+    }
 
-.text-right {
-    text-align: right;
-}
+    .text-right {
+        text-align: right;
+    }
 
-/* Font weights */
-.font-normal {
-    font-weight: var(--font-weight-normal) !important;
-}
+    /* Font weights */
+    .font-normal {
+        font-weight: var(--font-weight-normal) !important;
+    }
 
-.font-medium {
-    font-weight: var(--font-weight-medium) !important;
-}
+    .font-medium {
+        font-weight: var(--font-weight-medium) !important;
+    }
 
-.font-semibold {
-    font-weight: var(--font-weight-semibold) !important;
-}
+    .font-semibold {
+        font-weight: var(--font-weight-semibold) !important;
+    }
 
-.font-bold {
-    font-weight: var(--font-weight-bold) !important;
-}
+    .font-bold {
+        font-weight: var(--font-weight-bold) !important;
+    }
 
-/* ============================================
+    /* ============================================
    RESPONSIVE TYPOGRAPHY
    ============================================ */
 
-@media (max-width: 1024px) {
-    :root {
-        --font-size-6xl: 40px;
-        --font-size-5xl: 32px;
-        --font-size-4xl: 28px;
+    @media (max-width: 1024px) {
+        :root {
+            --font-size-6xl: 40px;
+            --font-size-5xl: 32px;
+            --font-size-4xl: 28px;
+        }
     }
-}
 
-@media (max-width: 768px) {
-    :root {
-        --font-size-6xl: 32px;
-        --font-size-5xl: 28px;
-        --font-size-4xl: 24px;
+    @media (max-width: 768px) {
+        :root {
+            --font-size-6xl: 32px;
+            --font-size-5xl: 28px;
+            --font-size-4xl: 24px;
+        }
     }
-}
 
-@media (max-width: 640px) {
-    :root {
-        --font-size-6xl: 30px;
-        --font-size-5xl: 26px;
-        --font-size-4xl: 22px;
+    @media (max-width: 640px) {
+        :root {
+            --font-size-6xl: 30px;
+            --font-size-5xl: 26px;
+            --font-size-4xl: 22px;
+        }
     }
-}
 
-/* ============================================
+    /* ============================================
    CRITICAL OVERRIDES - MUST BE LAST
    Force correct font weights and list styles over external styles
    ============================================ */
 
-/* Override any external body font-weight */
-body {
-    font-weight: 400 !important;
-}
+    /* Override any external body font-weight */
+    body {
+        font-weight: 400 !important;
+    }
 
-/* Reset all text elements to normal weight by default
+    /* Reset all text elements to normal weight by default
     div,
     span,
     p,
@@ -270,48 +271,47 @@ body {
         font-weight: 400 !important;
     } */
 
-/* Preserve intentional bold elements */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    font-weight: 600 !important;
-}
+    /* Preserve intentional bold elements */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-weight: 600 !important;
+    }
 
-strong,
-b,
-.font-bold {
-    font-weight: 700 !important;
-}
+    strong,
+    b,
+    .font-bold {
+        font-weight: 700 !important;
+    }
 
-.font-medium {
-    font-weight: 500 !important;
-}
+    .font-medium {
+        font-weight: 500 !important;
+    }
 
-.font-semibold {
-    font-weight: 600 !important;
-}
+    .font-semibold {
+        font-weight: 600 !important;
+    }
 
-/* Fix lists that get broken by external resets */
-ul,
-ol {
-    padding-left: 0 !important;
-    list-style-position: inside !important;
-}
+    /* Fix lists that get broken by external resets */
+    ul,
+    ol {
+        padding-left: 0 !important;
+        list-style-position: inside !important;
+    }
 
-ul {
-    list-style-type: disc !important;
-}
+    ul {
+        list-style-type: disc !important;
+    }
 
-ol {
-    list-style-type: decimal !important;
-}
+    ol {
+        list-style-type: decimal !important;
+    }
 
-ul li,
-ol li {
-    margin-bottom: 8px !important;
-}
-
+    ul li,
+    ol li {
+        margin-bottom: 8px !important;
+    }
 </style>
