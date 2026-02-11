@@ -1,0 +1,632 @@
+<!-- ============================================
+     LEAFLET MAP WITH LOCATIONS
+     Clinical Trial Sites - Ready to Recruit
+     Locations from Geocoded Clinical Trial Sites.csv
+     ============================================ -->
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- Map Container - Will fill parent div -->
+<div id="locations-map" style="width: 100%; height: 100%; min-height: 400px; position: relative;">
+    <!-- Search Container - Positioned on top of map -->
+    <div id="location-search-container" style="
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    max-width: 350px;
+    width: calc(100% - 32px);
+  ">
+        <input type="text" id="location-search" placeholder="Search locations..." autocomplete="off" style="
+        width: 100%;
+        padding: 12px 16px;
+        border: none;
+        border-radius: 8px;
+        font-family: 'Inter', system-ui, sans-serif;
+        font-size: 14px;
+        background-color: white;
+        color: #1a1a1a;
+        outline: none;
+        transition: box-shadow 0.2s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      " />
+        <div id="search-suggestions" style="
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: none;
+      border-radius: 8px;
+      margin-top: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: none;
+      font-family: 'Inter', system-ui, sans-serif;
+    "></div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    /* ============================================
+     🎨 CUSTOMIZE MARKER COLORS HERE
+     Change these two colors for your brand
+     ============================================ */
+
+    const statusColors = {
+        recruiting: "#86AF5E",      // Green - actively recruiting
+        preparing: "#0F6EC8"        // Blue - preparing to recruit
+    };
+
+    const statusLabels = {
+        recruiting: "Ready to Recruit",
+        preparing: "Preparing to Recruit"
+    };
+
+    /* ============================================
+       📍 CSV DATA - Geocoded Clinical Trial Sites
+       Filtered for "Ready to Recruit Pts" status
+       ============================================ */
+
+    // CSV data embedded as string
+    const csvData = `Site Number,Country,Institutional Address (Full),City Name,State (US),Site Name,PI (First-Last Name),Site Contact Email Address,Process Status,Willingness to use the Platform,Latitude,Longitude
+117,USA,"4500 San Pablo Road, Jacksonville, FL 32224",Jacksonville,Florida,MayoClinic,"Raquin, Chen",,Activated (Immatics),,30.2633653,-81.443498
+118,USA,"5777 E Mayo Blvd, Phoenix, AZ 85054
+",Phoenix,Arizona,MayoClinic,Seetharam,,Activated (Immatics),,33.6594645,-111.9564149
+58,USA,"1665 Aurora Ct, Aurora, CO 80045 ",Aurora,Colorado,UCHealth Cancer Care- Anschutz Medical Campus,Sapna Patel ,,Activated (Immatics),,39.7427734,-104.8392414
+73,USA,"UPMC Hillman Cancer Center, 5150 Centre Avenue, Pittsburgh, PA 15232",Pittsburgh,Pennsylvania,University of Pittsburgh Medical Center,Diwakar Davar,,Ready to Recruit Pts,,40.454994,-79.942617
+77,USA," 1475 NW 12th Avenue, Miami, FL 33136",Miami,Florida,University of Miami,Leonel Fernando Hernandez-Aya,,Ready to Recruit Pts,,25.7880277,-80.2142489
+78,USA,"875 Blake Wilbur Dr, Stanford, CA 94305",Stanford,California,Stanford University,Allison Betof Warner,,Ready to Recruit Pts,,37.4357958,-122.1765829
+79,USA,"333 Cottman Ave, Philadelphia, PA 19111",Philadelphia,Pennsylvania,Fox Chase Cancer Center,Anthony Olszanski,,Ready to Recruit Pts,,40.0702597,-75.0894183
+80,USA,"1275 York Ave, New York City, NY 10065",New York,New York,Memorial Sloan Kettering Cancer Center,James Smithy,,Ready to Recruit Pts,,40.7642009,-73.9560777
+81,USA,"12902 USF Magnolia Drive, Tampa, FL 33612",Tampa,Florida,Moffitt Cancer Center,Lilit Karapetyan,,Ready to Recruit Pts,,28.0648394,-82.4228701
+83,USA,"1500 East Duarte Rd, Duarte, CA 91010",Duarte,California,Beckman Research Institute of City of Hope,Yan Xing,,Ready to Recruit Pts,,34.1292633,-117.9695944
+84,USA,"2000 Circle of Hope Drive, Salt Lake City, UT 84112",Salt Lake City,Utah,University of Utah Huntsman,Siwen Hu-Lieskovan,,Ready to Recruit Pts,,40.7725759,-111.8343872
+85,USA,"9500 Euclid Ave, Cleveland, OH 44195",Cleveland,Ohio,The Cleveland Clinic Foundation ,James Isaacs,,Ready to Recruit Pts,,41.5031026,-81.6200078
+86,USA,"333, PO Box 208028 Cedar Street FMP 126, New Haven, CT 06519",New Haven,Connecticut,Yale University,Michael Hurwitz,,Ready to Recruit Pts,,41.3033328,-72.9337409
+87,USA,"460 West 10th Avenue, Columbus, OH 43210",Columbus,Ohio,Ohio State University ,Richard Wu,,Ready to Recruit Pts,,39.9949733,-83.0199164
+88,USA,"1001 E. Leigh St., Richmond, VA 23219",Richmond,Virginia,Virginia Commonwealth University,Andrew Poklepovic,,Ready to Recruit Pts,,37.5427867,-77.4299463
+89,USA,"4805 NE Glisan St, Portland, OR 97213",Portland,Oregon,Providence Cancer Institute/Earle Chiles Research Institution,Matthew Taylor,,Ready to Recruit Pts,,45.5272301,-122.6132838
+90,USA,"3400 Civic Center Blvd, Philadelphia PA, 19104",Philadelphia,Pennsylvania,University of Pennsylvania,Tara Mitchell,,Ready to Recruit Pts,,39.9468289,-75.1933898
+92,USA,"924 Westwood Blvd, Suite 200, Los Angeles, CA 90024",Los Angeles,California,"UCLA Women's Cancer, Head & Neck, Anemia, Melanoma (WHAM)",Bartosz Chmielowski,,Ready to Recruit Pts,,34.0631459,-118.4449858
+93,USA,"100 Fairview Ave North, Seattle, WA 98109",Seattle,Washington,Fred Hutchinson Cancer Center now University of Washington ,Sylvia Lee,,Ready to Recruit Pts,,47.6188179,-122.3338891
+94,USA,"1100 Dr. Martin Luther King Jr Bld., Suite 700, Nashville, TN 37203",Nashville,Tennessee,Sarah Cannon Research Institute,Meredith McKean,,Ready to Recruit Pts,,36.1621916,-86.7913964
+95,USA,"3410 Worth Street, Dallas, TX 75246",Dallas,Texas,Texas Oncology (Baylor University Medical Center),Lance Cowley,,Ready to Recruit Pts,,32.7881038,-96.7790657
+96,USA,"450 West Dr. Campus Box 7295, Chapel Hill, NC 27599",Chapel Hill,North Carolina,UNC Lineberger Comprehendive Cancer Center,Sergios Moschos,,Ready to Recruit Pts,,35.903035,-79.0535592
+97,USA,"55 Fruit St, Boston, MA 02114",Boston,Massachusetts,Massachusetts General Hospital Brigham Cancer Care,Lexi Haugh,,Ready to Recruit Pts,,42.3626793,-71.0685514
+100,USA,"10510 N 92nd St, Scottdale, AZ 85258",Scottsdale,Arizona,Honor Health ,Justin Moser,,Ready to Recruit Pts,,33.5813908,-111.8830819
+101,USA,"University of Nebraska Medical Center, 986840 Nebraska Medical Center, Omaha, NE 68198",Omaha,Nebraska,University of Nebraska Medical Center,Bhavina Sharma,,Ready to Recruit Pts,,41.2548266,-95.975937
+102,USA,"NYU Langone Health One Park Avenue 15th Floor, New York, NY 10016",New York,New York,NYU Grossman School of Medicine,Maya Dimitrova,,Ready to Recruit Pts,,40.7459302,-73.9814625
+103,USA,"1515 Holcombe Blvd. Houston, TX 77030",Houston,Texas,MD Anderson Cancer Center,Rodabe Amaria,,Ready to Recruit Pts,,29.7072293,-95.3983949
+104,USA,"1025 Walnut St, Suite 1014, Philadelphia, PA 19107",Philadelphia,Pennsylvania,Thomas Jefferson University Hospital,Rino Seedor,,Ready to Recruit Pts,,39.9487901,-75.1578542
+105,USA,"22 Greene St, Baltimore, MD 21201",Baltimore,Maryland,University of Maryland Medical System,Julia Terhune & Petr Hausner,,Ready to Recruit Pts,,39.2880132,-76.6248449
+106,USA,"6202 Harry Hines boulevard, Dallas, TX 75235",Dallas,Texas,University of Texas Southwestern Medical Center,Sanjay Chandrasekaran,,Ready to Recruit Pts,,32.8205429,-96.8465393
+107,USA,"100 Madison Ave, Morristown, NJ 07960 ",Morristown,New Jersey,Atlantic Health System,Eric Whitman,,Ready to Recruit Pts,,40.7894519,-74.4658709
+108,USA,"5841 S Maryland Ave., Chicago, IL 60637",Chicago,Illinois,University of Chicago ,Daniel Olson,,Ready to Recruit Pts,,41.7892944,-87.6039963
+110,USA,"200 First Street SW, Rochester, MN 55905 ",Rochester,Minnesota,MayoClinic,Arkadiusz Z. Dudek,,Activated (Immatics),,44.0226729,-92.4667508
+112,USA,"1500 E. Medical Center Dr., Ann Arbor, MI  48109 ",Ann Arbor,Michigan,University of Michigan,Leslie Fecher,,SIV Planned,,42.2827172,-83.7267932
+113,USA,"1825 4th Street, San Francisco, CA 94143",San Francisco,California,University of San Francisco,Adil Daud,,Ready to Recruit Pts,,37.7665158,-122.390194
+114,USA,"330 Brookline Avenue, Boston, MA 02215 ",Boston,Massachusetts,Beth Israel Deaconess Medical Center,David McDermott/Hollis Viray,,Activated (Immatics),,42.3386763,-71.1088298
+115,USA,"1000 E 23rd St., Sioux Falls, SD 57105",Sioux Falls,South Dakota,Avera Health,Dr. Solomon,,Ready to Recruit Pts,,43.5328574,-96.7130697
+116,USA,"3855 Health Services Drive MC 0698, La Jolla, CA 92093",La Jolla,California,University of San Diego,Gregory Daniels,,Ready to Recruit Pts,,32.8786467,-117.2230577`;
+
+    // Parse CSV and filter for "Ready to Recruit Pts"
+    function parseCSVAndFilter(csvText) {
+        const lines = csvText.split('\n');
+        const headers = lines[0].split(',');
+
+        // Find column indices
+        const siteNameIdx = headers.indexOf('Site Name');
+        const cityNameIdx = headers.indexOf('City Name');
+        const stateIdx = headers.indexOf('State (US)');
+        const countryIdx = headers.indexOf('Country');
+        const processStatusIdx = headers.indexOf('Process Status');
+        const latitudeIdx = headers.indexOf('Latitude');
+        const longitudeIdx = headers.indexOf('Longitude');
+
+        const locations = [];
+
+        // Parse each row (skip header)
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+
+            // Simple CSV parsing (handles quoted fields)
+            const row = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let j = 0; j < line.length; j++) {
+                const char = line[j];
+
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    row.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            row.push(current.trim()); // Add last field
+
+            // Check if this row has enough columns
+            if (row.length <= Math.max(siteNameIdx, cityNameIdx, stateIdx, processStatusIdx, latitudeIdx, longitudeIdx)) {
+                continue;
+            }
+
+            const processStatus = row[processStatusIdx];
+
+            // Filter for "Ready to Recruit Pts" only
+            if (processStatus === 'Ready to Recruit Pts') {
+                const siteName = row[siteNameIdx];
+                const cityName = row[cityNameIdx];
+                const state = row[stateIdx];
+                const country = row[countryIdx];
+                const latitude = parseFloat(row[latitudeIdx]);
+                const longitude = parseFloat(row[longitudeIdx]);
+
+                // Skip if coordinates are invalid
+                if (isNaN(latitude) || isNaN(longitude)) {
+                    continue;
+                }
+
+                // Format city string
+                let city = cityName;
+                if (state && state.trim()) {
+                    city = `${cityName}, ${state}`;
+                } else if (country && country.trim()) {
+                    city = `${cityName}, ${country}`;
+                }
+
+                locations.push({
+                    name: siteName,
+                    latitude: latitude,
+                    longitude: longitude,
+                    status: 'recruiting', // All filtered locations are "Ready to Recruit"
+                    city: city
+                });
+            }
+        }
+
+        return locations;
+    }
+
+    // Parse and filter locations
+    const locations = parseCSVAndFilter(csvData);
+
+    /* ============================================
+       🗺️ MAP INITIALIZATION
+       Don't edit below unless you know what you're doing
+       ============================================ */
+
+    // Initialize the map
+    const map = L.map('locations-map', {
+        scrollWheelZoom: false,  // Disable scroll zoom for better UX
+        dragging: true,
+        tap: true,
+        touchZoom: true,
+        zoomControl: false  // Disable default zoom control, we'll add it in bottom left
+    });
+
+    // Add zoom control to bottom left
+    L.control.zoom({
+        position: 'bottomleft'
+    }).addTo(map);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+        minZoom: 3
+    }).addTo(map);
+
+    // Create custom marker icons for each status
+    const createMarkerIcon = (color) => {
+        return L.divIcon({
+            className: 'custom-marker',
+            html: `
+      <div style="
+        background-color: ${color};
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      "></div>
+    `,
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
+        });
+    };
+
+    // Store all markers for bounds calculation
+    const markers = [];
+    const markerMap = new Map(); // Map location to marker for search functionality
+
+    // Add markers for each location
+    locations.forEach(location => {
+        const color = statusColors[location.status] || statusColors.recruiting;
+        const statusLabel = statusLabels[location.status] || statusLabels.recruiting;
+
+        const marker = L.marker([location.latitude, location.longitude], {
+            icon: createMarkerIcon(color)
+        }).addTo(map);
+
+        // Create popup content
+        const popupContent = `
+    <div style="font-family: 'Inter', system-ui, sans-serif; min-width: 200px;">
+      <h3 style="margin: 0 0 4px 0; font-size: 16px; font-weight: 600; color: #1a1a1a; line-height: 1.3;">
+        ${location.name}
+      </h3>
+      <p style="margin: 0 0 12px 0; font-size: 14px; color: #666; line-height: 1.4;">
+        ${location.city}
+      </p>
+      <div style="
+        display: inline-block;
+        padding: 6px 12px;
+        background-color: ${color}20;
+        color: ${color};
+        border-radius: 16px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1;
+      ">
+        ${statusLabel}
+      </div>
+    </div>
+  `;
+
+        marker.bindPopup(popupContent);
+        markers.push(marker);
+        markerMap.set(location, marker); // Store marker reference for search
+    });
+
+    // Fit map to show all markers
+    if (markers.length > 0) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.1));
+    }
+
+    // Add legend
+    const legend = L.control({ position: 'bottomright' });
+
+    legend.onAdd = function (map) {
+        const div = L.DomUtil.create('div', 'map-legend');
+
+        div.innerHTML = `
+    <div style="
+      background: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+    ">
+      <div style="font-weight: 600; margin-bottom: 8px; color: #1a1a1a;">Legend</div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+        <div style="
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background-color: ${statusColors.recruiting};
+          border: 2px solid white;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+          flex-shrink: 0;
+        "></div>
+        <span style="color: #333;">${statusLabels.recruiting}</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <div style="
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background-color: ${statusColors.preparing};
+          border: 2px solid white;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+          flex-shrink: 0;
+        "></div>
+        <span style="color: #333;">${statusLabels.preparing}</span>
+      </div>
+    </div>
+  `;
+
+        return div;
+    };
+
+    legend.addTo(map);
+
+    // Handle map resize when container changes
+    const resizeObserver = new ResizeObserver(() => {
+        map.invalidateSize();
+    });
+
+    resizeObserver.observe(document.getElementById('locations-map'));
+
+    // Re-enable scroll zoom when clicking the map
+    map.on('click', function () {
+        if (!map.scrollWheelZoom.enabled()) {
+            map.scrollWheelZoom.enable();
+        }
+    });
+
+    // Disable scroll zoom when mouse leaves
+    document.getElementById('locations-map').addEventListener('mouseleave', function () {
+        map.scrollWheelZoom.disable();
+    });
+
+    /* ============================================
+       🔍 SEARCH FUNCTIONALITY
+       ============================================ */
+
+    const searchInput = document.getElementById('location-search');
+    const suggestionsContainer = document.getElementById('search-suggestions');
+
+    // Filter locations based on search query
+    function filterLocations(query) {
+        if (!query.trim()) return [];
+
+        const lowerQuery = query.toLowerCase();
+        return locations.filter(location =>
+            location.name.toLowerCase().includes(lowerQuery) ||
+            location.city.toLowerCase().includes(lowerQuery)
+        );
+    }
+
+    // Render search suggestions
+    function renderSuggestions(filteredLocations) {
+        if (filteredLocations.length === 0) {
+            suggestionsContainer.innerHTML = `
+      <div style="
+        padding: 12px 16px;
+        color: #999;
+        font-size: 14px;
+        font-family: 'Inter', system-ui, sans-serif;
+      ">
+        No locations found
+      </div>
+    `;
+            suggestionsContainer.style.display = 'block';
+            return;
+        }
+
+        suggestionsContainer.innerHTML = filteredLocations.map(location => {
+            const color = statusColors[location.status] || statusColors.recruiting;
+            const statusLabel = statusLabels[location.status] || statusLabels.recruiting;
+
+            return `
+      <div class="search-suggestion-item" data-location-name="${location.name}" style="
+        padding: 12px 16px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.15s;
+        font-family: 'Inter', system-ui, sans-serif;
+      ">
+        <div style="
+          font-weight: 600;
+          color: #1a1a1a;
+          margin-bottom: 4px;
+          font-size: 14px;
+          font-family: 'Inter', system-ui, sans-serif;
+        ">
+          ${location.name}
+        </div>
+        <div style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 13px;
+          font-family: 'Inter', system-ui, sans-serif;
+        ">
+          <span style="color: #666; font-family: 'Inter', system-ui, sans-serif;">
+            ${location.city}
+          </span>
+          <div style="
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background-color: ${color}20;
+            color: ${color};
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            font-family: 'Inter', system-ui, sans-serif;
+          ">
+            <div style="
+              width: 6px;
+              height: 6px;
+              border-radius: 50%;
+              background-color: ${color};
+            "></div>
+            ${statusLabel}
+          </div>
+        </div>
+      </div>
+    `;
+        }).join('');
+
+        suggestionsContainer.style.display = 'block';
+
+        // Add click handlers to suggestions
+        document.querySelectorAll('.search-suggestion-item').forEach(item => {
+            item.addEventListener('mouseenter', function () {
+                this.style.backgroundColor = '#f5f5f5';
+            });
+
+            item.addEventListener('mouseleave', function () {
+                this.style.backgroundColor = 'white';
+            });
+
+            item.addEventListener('click', function () {
+                const locationName = this.getAttribute('data-location-name');
+                const location = locations.find(loc => loc.name === locationName);
+
+                if (location) {
+                    zoomToLocation(location);
+                    searchInput.value = location.name;
+                    suggestionsContainer.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Zoom to specific location and open popup
+    function zoomToLocation(location) {
+        const marker = markerMap.get(location);
+        if (marker) {
+            map.setView([location.latitude, location.longitude], 12, {
+                animate: true,
+                duration: 0.5
+            });
+
+            // Open popup after zoom animation
+            setTimeout(() => {
+                marker.openPopup();
+            }, 500);
+        }
+    }
+
+    // Handle search input
+    searchInput.addEventListener('input', function (e) {
+        const query = e.target.value;
+
+        if (!query.trim()) {
+            suggestionsContainer.style.display = 'none';
+            return;
+        }
+
+        const filtered = filterLocations(query);
+        renderSuggestions(filtered);
+    });
+
+    // Handle focus - show suggestions if there's a query
+    searchInput.addEventListener('focus', function () {
+        if (this.value.trim()) {
+            const filtered = filterLocations(this.value);
+            renderSuggestions(filtered);
+        }
+    });
+
+    // Close suggestions when clicking outside
+    document.addEventListener('click', function (e) {
+        if (!document.getElementById('location-search-container').contains(e.target)) {
+            suggestionsContainer.style.display = 'none';
+        }
+    });
+
+    // Handle keyboard navigation (Enter key)
+    searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            const filtered = filterLocations(this.value);
+            if (filtered.length > 0) {
+                zoomToLocation(filtered[0]);
+                this.value = filtered[0].name;
+                suggestionsContainer.style.display = 'none';
+            }
+        }
+    });
+</script>
+
+<style>
+    /* Search input styling */
+    #location-search:focus {
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    #search-suggestions::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #search-suggestions::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 8px;
+    }
+
+    #search-suggestions::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 8px;
+    }
+
+    #search-suggestions::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+
+    /* Map styling */
+    #locations-map {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Leaflet popup styling - Apply shadow to parent container */
+    .leaflet-popup {
+        margin-bottom: 20px;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+    }
+
+    .leaflet-popup-content-wrapper {
+        background: white;
+        border-radius: 12px;
+        padding: 0;
+        box-shadow: none !important;
+    }
+
+    .leaflet-popup-content {
+        margin: 0;
+        padding: 16px;
+        line-height: 1.5;
+        min-width: 200px;
+    }
+
+    .leaflet-popup-tip {
+        background: white;
+        box-shadow: none !important;
+    }
+
+    /* Custom marker - prevent default icon issues */
+    .custom-marker {
+        background: none;
+        border: none;
+    }
+
+    /* Map legend styling */
+    .map-legend {
+        background: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Map controls styling */
+    .leaflet-control-zoom {
+        border: none !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+        border-radius: 8px !important;
+        overflow: hidden;
+    }
+
+    .leaflet-control-zoom a {
+        border-radius: 0 !important;
+        font-size: 18px !important;
+        width: 32px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+    }
+
+    .leaflet-control-zoom a:first-child {
+        border-bottom: 1px solid #ddd !important;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        #locations-map {
+            min-height: 300px;
+        }
+    }
+</style>
